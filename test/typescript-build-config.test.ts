@@ -9,15 +9,21 @@ async function readJson(path: URL) {
 test("package.json exports compiled dist artifacts", async () => {
   const pkg = await readJson(new URL("../package.json", import.meta.url));
 
+  assert.equal(pkg.name, "@taowang1993/gitfs");
+  assert.equal(pkg.license, "MIT");
+  assert.equal(pkg.publishConfig.access, "public");
   assert.equal(pkg.main, "./dist/index.js");
   assert.equal(pkg.types, "./dist/index.d.ts");
-  assert.equal(pkg.bin.gitfs, "./dist/cli/gitfs.js");
+  assert.equal(pkg.bin.gitfs, "dist/cli/gitfs.js");
   assert.match(pkg.scripts.build, /tsc -p tsconfig\.build\.json/);
   assert.match(pkg.scripts.typecheck, /tsc -p tsconfig\.json --noEmit/);
   assert.match(pkg.scripts["typecheck:tests"], /tsc -p tsconfig\.tests\.json --noEmit/);
   assert.match(pkg.scripts.prepack, /npm run build/);
   assert.match(pkg.scripts["pack:dry-run"], /npm pack --dry-run/);
   assert.match(pkg.scripts["release:check"], /npm run check/);
+  assert.match(pkg.scripts["version:patch"], /npm version patch/);
+  assert.match(pkg.scripts["version:minor"], /npm version minor/);
+  assert.match(pkg.scripts["version:major"], /npm version major/);
   assert.match(pkg.scripts.check, /npm run typecheck:tests/);
   assert.deepEqual(pkg.exports["."], {
     types: "./dist/index.d.ts",

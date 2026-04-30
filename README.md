@@ -1,5 +1,9 @@
 # GitFs
 
+[![CI](https://github.com/taowang1993/gitfs/actions/workflows/ci.yml/badge.svg)](https://github.com/taowang1993/gitfs/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/%40taowang1993%2Fgitfs)](https://www.npmjs.com/package/@taowang1993/gitfs)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
 > Enable AI to browse Git repos like local folders.
 
 GitFs is a small read-only, git-backed filesystem adapter designed for AI tooling and `just-bash`.
@@ -35,7 +39,17 @@ Instead of teaching an agent how to clone a repo, call a host-specific API, and 
 
 ## Install
 
-### Core GitFs
+### From npm
+
+Install the published package with:
+
+```bash
+npm install @taowang1993/gitfs
+```
+
+> Note: the unscoped `gitfs` package on npm is a different project. Use `@taowang1993/gitfs` for this library.
+
+### Core GitFs repo
 
 GitFs itself uses only Node.js built-ins at runtime.
 
@@ -97,7 +111,36 @@ If GitFs is consumed as a local workspace package, install `just-bash` in the co
 
 ## Basic usage
 
-```js
+### From npm
+
+```ts
+import {
+  GitHubProvider,
+  GitRepoFilesystem,
+  PersistentGitFsCache,
+} from "@taowang1993/gitfs";
+
+const provider = new GitHubProvider({
+  owner: "vercel",
+  repo: "ai",
+  token: process.env.GITHUB_TOKEN,
+});
+
+const fs = await GitRepoFilesystem.create({
+  provider,
+  ref: "main",
+  root: "content/docs",
+  cache: new PersistentGitFsCache({ dir: ".gitfs-cache" }),
+});
+
+console.log(fs.info());
+console.log(await fs.readdir("/"));
+console.log(await fs.readFile("/index.mdx"));
+```
+
+### From this repo during development
+
+```ts
 import {
   GitHubProvider,
   GitRepoFilesystem,
@@ -116,10 +159,6 @@ const fs = await GitRepoFilesystem.create({
   root: "content/docs",
   cache: new PersistentGitFsCache({ dir: ".gitfs-cache" }),
 });
-
-console.log(fs.info());
-console.log(await fs.readdir("/"));
-console.log(await fs.readFile("/index.mdx"));
 ```
 
 ## just-bash integration
@@ -175,7 +214,7 @@ import {
   GitHubProvider,
   GitRepoFilesystem,
   PersistentGitFsCache,
-} from "gitfs";
+} from "@taowang1993/gitfs";
 
 const provider = new GitHubProvider({
   owner: "my-org",
@@ -331,7 +370,28 @@ This repo includes GitHub Actions workflows for:
 - CI verification on pushes and pull requests
 - release checks on tags / manual dispatch
 - tarball creation
-- optional npm publish when `package.json` is not private and `NPM_TOKEN` is configured
+- optional npm publish when `NPM_TOKEN` is configured
+- GitHub release creation from version tags
+
+## Release versioning
+
+Use npm versioning so git tags and package versions stay aligned:
+
+```bash
+npm run version:patch
+# or
+npm run version:minor
+# or
+npm run version:major
+```
+
+Then push the commit and tag:
+
+```bash
+git push origin main --follow-tags
+```
+
+The release workflow is triggered by `v*` tags and can publish to npm plus create a GitHub release.
 
 ## Example app / demo
 
