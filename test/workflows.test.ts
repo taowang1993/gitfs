@@ -17,14 +17,16 @@ test("CI workflow runs install, check, and pack verification", async () => {
   assert.match(content, /npm run pack:dry-run/);
 });
 
-test("release workflow packs artifacts and conditionally publishes", async () => {
+test("release workflow uses trusted publishing and creates releases", async () => {
   const content = await readText(new URL("../.github/workflows/release.yml", import.meta.url));
 
+  assert.match(content, /permissions:/);
+  assert.match(content, /id-token: write/);
+  assert.match(content, /node-version: 24/);
   assert.match(content, /npm run release:check/);
   assert.match(content, /npm pack/);
-  assert.match(content, /require\('\.\/package\.json'\)\.private/);
-  assert.match(content, /secrets\.NPM_TOKEN != ''/);
-  assert.match(content, /npm publish --access public --provenance/);
+  assert.match(content, /npm publish --access public/);
+  assert.doesNotMatch(content, /NPM_TOKEN/);
   assert.match(content, /actions\/upload-artifact@v4/);
   assert.match(content, /softprops\/action-gh-release@v2/);
 });

@@ -370,8 +370,46 @@ This repo includes GitHub Actions workflows for:
 - CI verification on pushes and pull requests
 - release checks on tags / manual dispatch
 - tarball creation
-- optional npm publish when `NPM_TOKEN` is configured
+- npm publish via **trusted publishing** from GitHub Actions
 - GitHub release creation from version tags
+
+## Trusted publishing setup
+
+Based on npm's documentation, this project should publish with **trusted publishing**, not a long-lived npm token.
+
+Why:
+
+- it bypasses interactive 2FA correctly
+- it is npm's recommended path for CI/CD publishing
+- it uses GitHub OIDC instead of a long-lived write token
+- npm automatically generates provenance for public packages from public GitHub repos
+
+Configure npm trusted publishing for `@taowang1993/gitfs` with these values:
+
+- **Organization or user**: `taowang1993`
+- **Repository**: `gitfs`
+- **Workflow filename**: `release.yml`
+- **Environment name**: leave blank unless you add a GitHub environment later
+
+The workflow is already configured for the npm docs requirements:
+
+- GitHub-hosted runner
+- `permissions.id-token: write`
+- tag-triggered publish flow
+- `npm publish --access public`
+
+After trusted publishing is configured on npm, no `NPM_TOKEN` secret is needed for publishing this package.
+
+### Important note about first publish
+
+npm's trusted publishing docs describe configuration from the package's npm settings page. If npm does **not** let you configure trusted publishing for an unpublished package yet, we may need a **one-time** manual/bootstrap publish first.
+
+If that happens, the fallback is:
+
+- create a **granular** npm access token
+- enable **bypass 2FA**
+- use it only for the initial publish
+- then immediately switch the package to trusted publishing and revoke the token
 
 ## Release versioning
 
@@ -393,9 +431,9 @@ git push origin main --follow-tags
 
 The release workflow is triggered by `v*` tags and can publish to npm plus create a GitHub release.
 
-To enable npm publishing from GitHub Actions, add an `NPM_TOKEN` repository secret with publish access to the `@taowang1993` scope.
+After trusted publishing is configured on npm, publishing should happen from GitHub Actions without any npm token secret.
 
-If you prefer to publish locally instead, first authenticate successfully:
+If a one-time bootstrap publish is required before trusted publishing can be configured, publish locally only after authenticating successfully:
 
 ```bash
 npm login

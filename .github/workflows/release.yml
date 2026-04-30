@@ -20,7 +20,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
 
@@ -33,21 +33,8 @@ jobs:
       - name: Pack tarball
         run: npm pack
 
-      - name: Detect package privacy
-        id: pkg
-        shell: bash
-        run: |
-          if node -p "require('./package.json').private === true" | grep -q true; then
-            echo "private=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "private=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Publish to npm
-        if: steps.pkg.outputs.private == 'false' && secrets.NPM_TOKEN != ''
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+      - name: Publish to npm with trusted publishing
+        run: npm publish --access public
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
