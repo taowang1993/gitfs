@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run release checks
+        run: npm run release:check
+
+      - name: Pack tarball
+        run: npm pack
+
+      - name: Detect package privacy
+        id: pkg
+        shell: bash
+        run: |
+          if node -p "require('./package.json').private === true" | grep -q true; then
+            echo "private=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "private=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm
+        if: steps.pkg.outputs.private == 'false' && env.NPM_TOKEN != ''
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitfs-package
+          path: "*.tgz"

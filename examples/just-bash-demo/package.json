@@ -1,0 +1,11 @@
+{
+  "name": "gitfs-just-bash-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types ./run-with-just-bash.mts"
+  },
+  "dependencies": {
+    "just-bash": "^2.14.3"
+  }
+}

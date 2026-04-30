@@ -1,0 +1,60 @@
+{
+  "name": "gitfs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enable AI to browse Git repos like local folders",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./persistent-cache": {
+      "types": "./dist/persistent-cache.d.ts",
+      "default": "./dist/persistent-cache.js"
+    },
+    "./providers/gitea": {
+      "types": "./dist/providers/gitea.d.ts",
+      "default": "./dist/providers/gitea.js"
+    },
+    "./providers/github": {
+      "types": "./dist/providers/github.d.ts",
+      "default": "./dist/providers/github.js"
+    },
+    "./providers/gitlab": {
+      "types": "./dist/providers/gitlab.d.ts",
+      "default": "./dist/providers/gitlab.js"
+    }
+  },
+  "bin": {
+    "gitfs": "./dist/cli/gitfs.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "AGENTS.md",
+    "skills"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
+    "test": "node --experimental-strip-types --test",
+    "cli": "node --experimental-strip-types ./src/cli/gitfs.ts",
+    "cli:dist": "node ./dist/cli/gitfs.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:tests": "tsc -p tsconfig.tests.json --noEmit",
+    "pack:dry-run": "npm pack --dry-run",
+    "release:check": "npm run check && npm run pack:dry-run",
+    "check": "npm run typecheck && npm run typecheck:tests && npm run build && node ./dist/cli/gitfs.js --help > /dev/null"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}
