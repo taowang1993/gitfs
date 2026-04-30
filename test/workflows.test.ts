@@ -23,6 +23,7 @@ test("release workflow packs artifacts and conditionally publishes", async () =>
   assert.match(content, /npm run release:check/);
   assert.match(content, /npm pack/);
   assert.match(content, /require\('\.\/package\.json'\)\.private/);
+  assert.match(content, /secrets\.NPM_TOKEN != ''/);
   assert.match(content, /npm publish --access public --provenance/);
   assert.match(content, /actions\/upload-artifact@v4/);
   assert.match(content, /softprops\/action-gh-release@v2/);

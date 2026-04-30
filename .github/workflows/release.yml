@@ -44,7 +44,7 @@ jobs:
           fi
 
       - name: Publish to npm
-        if: steps.pkg.outputs.private == 'false' && env.NPM_TOKEN != ''
+        if: steps.pkg.outputs.private == 'false' && secrets.NPM_TOKEN != ''
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public --provenance

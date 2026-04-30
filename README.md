@@ -393,6 +393,16 @@ git push origin main --follow-tags
 
 The release workflow is triggered by `v*` tags and can publish to npm plus create a GitHub release.
 
+To enable npm publishing from GitHub Actions, add an `NPM_TOKEN` repository secret with publish access to the `@taowang1993` scope.
+
+If you prefer to publish locally instead, first authenticate successfully:
+
+```bash
+npm login
+npm whoami
+npm publish --access public
+```
+
 ## Example app / demo
 
 A real just-bash demo app is included at:
